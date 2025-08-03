@@ -1,0 +1,46 @@
+services:
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Taipei
+      - JELLYFIN_PublishedServerUrl=http://192.168.200.102 #optional
+    volumes:
+      - ./config:/config
+      - /data:/data
+      - /usr/share/fonts:/usr/share/fonts:ro
+    devices:
+      - /dev/dri:/dev/dri #Use for Intel QuickSync
+    ports:
+      - 8096:8096
+      - 7359:7359/udp #Service Discovery
+      - 1900:1900/udp #Client Discovery
+    restart: unless-stopped
+    networks:
+      jellyfinnetwork:
+        ipv4_address: 172.16.0.2
+
+  jellyseerr:
+    image: fallenbagel/jellyseerr:latest
+    container_name: jellyseerr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Taipei
+    volumes:
+      - ./jellyseerr:/app/config
+    ports:
+      - 5055:5055
+    restart: unless-stopped
+    networks:
+      jellyfinnetwork:
+        ipv4_address: 172.16.0.3
+
+networks:
+  jellyfinnetwork:
+    name: jellyfinnetwork
+    ipam:
+      config:
+        - subnet: 172.16.0.0/24
